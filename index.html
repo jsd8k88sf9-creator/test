@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>專屬預測器 v1.0.8 · 四選特化版</title>
+<title>專屬預測器 v1.0.9 · 四選特化版</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{
@@ -306,7 +306,7 @@ svg { width: 140px; height: 140px; }
 </head>
 <body>
 <div class="wrap">
-  <h1>專屬預測器 <span class="version-tag">v1.0.8 · 四選特化版</span></h1>
+  <h1>專屬預測器 <span class="version-tag">v1.0.9 · 四選特化版</span></h1>
 
   <div class="mode-switch">
     <span class="label">模式</span>
@@ -445,9 +445,10 @@ svg { width: 140px; height: 140px; }
 <script>
 /* ============================================================
  *  ⚠️⚠️⚠️  版本更新規則  ⚠️⚠️⚠️
- *  當前版本：v1.0.8
+ *  當前版本：v1.0.9
  *  每次修改此檔案 → 版本號 +0.0.1
- *  （v1.0.7 → v1.0.8 → v1.0.9 ...）
+ *  （v1.0.8 → v1.0.9 → v1.1.0 ...）
+ *  v1.0.9：移除 λ 上限 6.00（保留 0.05 下限）
  *  同步更新 <h1> 內的 version-tag 與 <title>
  * ============================================================ */
 
@@ -530,9 +531,10 @@ const Engine = {
     /* 公式：
        主隊 = (主XG + 客XGA) / 2
        客隊 = (客XG + 主XGA) / 2
+       v1.0.9：移除 λ 上限 6.00，僅保留 0.05 下限
     */
-    const baseLH = clamp((p.hGF + p.aGA) / 2, 0.05, 6);
-    const baseLA = clamp((p.aGF + p.hGA) / 2, 0.05, 6);
+    const baseLH = Math.max((p.hGF + p.aGA) / 2, 0.05);
+    const baseLA = Math.max((p.aGF + p.hGA) / 2, 0.05);
 
     let lH = baseLH, lA = baseLA;
     let hLambdaRatio = 1, aLambdaRatio = 1;
@@ -541,8 +543,8 @@ const Engine = {
       const base = oddD;
       const ratioH = Math.sqrt(base / Math.max(oddH, 1.01));
       const ratioA = Math.sqrt(base / Math.max(oddA, 1.01));
-      lH = clamp(baseLH * ratioH, 0.05, 6);
-      lA = clamp(baseLA * ratioA, 0.05, 6);
+      lH = Math.max(baseLH * ratioH, 0.05);
+      lA = Math.max(baseLA * ratioA, 0.05);
       hLambdaRatio = lH / baseLH;
       aLambdaRatio = lA / baseLA;
     }
