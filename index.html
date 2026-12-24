@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>專屬預測器 v1.0.9 · 四選特化版</title>
+<title>專屬預測器 v1.0.11 · 四選特化版</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{
@@ -91,7 +91,6 @@ button.ghost{flex:0 0 auto;background:transparent;border:1px solid var(--line);c
   font-weight: 600; letter-spacing: 1px;
 }
 
-/* 比分卡片 - 四選 */
 .scores{ display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px; }
 @media(min-width:620px){.scores{grid-template-columns:repeat(4, 1fr);}}
 .score{position:relative;background:linear-gradient(160deg,#2e2e2e,#1e1e1e);border:1px solid var(--line);border-radius:14px;padding:20px 10px 14px;text-align:center}
@@ -130,7 +129,6 @@ button.ghost{flex:0 0 auto;background:transparent;border:1px solid var(--line);c
 .extra-box:first-of-type { margin-top: 0; }
 .extra-title { font-size: 13px; color: var(--muted); margin-bottom: 10px; text-align: center; letter-spacing: 1px; }
 
-/* 雙選入球數：6 欄 */
 .tg-cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .tg-card { background: #222; border: 1px solid var(--line); border-radius: 10px; padding: 12px 8px; text-align: center; display:flex; flex-direction:column; justify-content:center; }
 .tg-card.one { border-color: rgba(77,163,255,.55); background: #2a3748; }
@@ -139,7 +137,6 @@ button.ghost{flex:0 0 auto;background:transparent;border:1px solid var(--line);c
 .tg-card.one .val { color: var(--accent); }
 .tg-card .pct { font-size: 11px; }
 
-/* 總首選專屬樣式（保留紫色） */
 .tg-card.total.one {
   border-color: rgba(167,139,250,.9);
   background: #352a4d;
@@ -147,7 +144,6 @@ button.ghost{flex:0 0 auto;background:transparent;border:1px solid var(--line);c
 }
 .tg-card.total.one .val { color: #c4b5fd; text-shadow: 0 0 10px rgba(167,139,250,.6); }
 
-/* 總次選回歸普通樣式（移除紫色） */
 .tg-card.total:not(.one) {
   border-color: var(--line);
   background: #222;
@@ -279,7 +275,6 @@ svg { width: 140px; height: 140px; }
 }
 .modal-close:active { transform: none !important; opacity: 0.9; }
 
-/* ===== 賽果輸入 Modal ===== */
 .score-modal {
   display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85);
   z-index: 9998; padding: 20px; align-items: center; justify-content: center;
@@ -307,7 +302,6 @@ svg { width: 140px; height: 140px; }
 
 #delPwd { width: 100% !important; font-size: 18px !important; letter-spacing: 3px; }
 
-/* ===== 投注記錄區 ===== */
 .records-section {
   margin-top: 26px; background: var(--card); border: 1px solid var(--line);
   border-radius: 16px; padding: 16px;
@@ -351,7 +345,6 @@ svg { width: 140px; height: 140px; }
   .rec-row.head .rec-time { display: none; }
 }
 
-/* ===== 記錄資料庫 Modal ===== */
 .records-modal {
   display: none; position: fixed; inset: 0; background: rgba(0,0,0,.88);
   z-index: 9997; padding: 20px; align-items: center; justify-content: center;
@@ -395,7 +388,7 @@ svg { width: 140px; height: 140px; }
 </head>
 <body>
 <div class="wrap">
-  <h1>專屬預測器 <span class="version-tag">v1.0.9 · 四選特化版</span></h1>
+  <h1>專屬預測器 <span class="version-tag">v1.0.11 · 四選特化版</span></h1>
 
   <div class="mode-switch">
     <span class="label">模式</span>
@@ -524,7 +517,6 @@ svg { width: 140px; height: 140px; }
     </div>
   </div>
 
-  <!-- 投注記錄區 -->
   <div class="records-section" id="recordsSection" style="display:none;">
     <div class="records-header">
       <h3>📊 投注記錄</h3>
@@ -535,11 +527,10 @@ svg { width: 140px; height: 140px; }
   </div>
 </div>
 
-<!-- 賽果輸入 Modal -->
 <div id="scoreModal" class="score-modal">
   <div class="box">
     <h3>📝 輸入真實賽果</h3>
-    <div class="sub">投注：首選比分 <b id="betPickLabel">-</b> · 每注 $100</div>
+    <div class="sub">投注：首選比分 <b id="betPickLabel">-</b> · 每注 $100 · 命中賠率固定 <b>5.00</b></div>
     <div class="score-inputs">
       <input type="text" inputmode="numeric" id="actualH" aria-label="主隊入球">
       <span class="dash">-</span>
@@ -552,7 +543,6 @@ svg { width: 140px; height: 140px; }
   </div>
 </div>
 
-<!-- 記錄資料庫 Modal -->
 <div id="recordsModal" class="records-modal">
   <div class="records-modal-box">
     <div class="rm-header">
@@ -568,7 +558,6 @@ svg { width: 140px; height: 140px; }
   </div>
 </div>
 
-<!-- 密碼驗證 Modal -->
 <div id="pwdModal" class="score-modal">
   <div class="box">
     <h3>🔒 刪除所有記錄</h3>
@@ -592,9 +581,9 @@ svg { width: 140px; height: 140px; }
 <script>
 /* ============================================================
  *  ⚠️⚠️⚠️  版本更新規則  ⚠️⚠️⚠️
- *  當前版本：v1.0.9
+ *  當前版本：v1.0.11
  *  每次修改此檔案 → 版本號 +0.0.1
- *  （v1.0.8 → v1.0.9 → v1.1.0 ...）
+ *  （v1.0.10 → v1.0.11 → v1.0.12 ...）
  *  同步更新 <h1> 內的 version-tag 與 <title>
  * ============================================================ */
 
@@ -606,6 +595,9 @@ const STAR_BRONZE  = 0.10;
 const STAKE        = 100;
 const RECORD_KEY   = 'predictorRecords_v1';
 const DELETE_PASSWORD = 'football';
+
+/* ★ 波膽固定賠率：命中一律用此賠率結算 */
+const FIXED_BCS_ODDS = 5.00;
 
 let currentMode = 'standard';
 let lastR = null;
@@ -763,29 +755,6 @@ const Engine = {
 };
 
 /* ============================================================
- *  波膽賠率推算（1X2 賠率校準）
- * ============================================================ */
-function computeCorrectScoreOdds(R, h, a) {
-  const score = R.list.find(s => s.h === h && s.a === a);
-  const modelP = score ? score.p : 0;
-  if (!(modelP > 0)) return 0;
-  if (!R.hasOdds) return 1 / modelP;
-
-  const invH = 1 / R.oddH, invD = 1 / R.oddD, invA = 1 / R.oddA;
-  const sumInv = invH + invD + invA;
-  const mktH = invH / sumInv, mktD = invD / sumInv, mktA = invA / sumInv;
-
-  let scale;
-  if (h > a)      scale = mktH / R.homeWin;
-  else if (h === a) scale = mktD / R.draw;
-  else            scale = mktA / R.awayWin;
-
-  if (!isFinite(scale) || scale <= 0) return 1 / modelP;
-  const adjP = modelP * scale;
-  return adjP > 0 ? 1 / adjP : 0;
-}
-
-/* ============================================================
  *  模式切換
  * ============================================================ */
 function setMode(mode) {
@@ -907,7 +876,7 @@ function backToInput() {
 }
 
 /* ============================================================
- *  真實賽果結算 + 投注記錄
+ *  真實賽果結算 + 投注記錄（命中固定賠率 FIXED_BCS_ODDS）
  * ============================================================ */
 function openScoreModal() {
   if (!lastR) { alert('請先進行預測。'); return; }
@@ -934,10 +903,9 @@ function submitActualScore() {
   const first = lastR.topScores[0];
   const hit = (h === first.h && a === first.a);
 
-  let odds = 0, profit = -STAKE, oddsSrc = null;
+  let odds = 0, profit = -STAKE;
   if (hit) {
-    odds = round2(computeCorrectScoreOdds(lastR, h, a));
-    oddsSrc = lastR.hasOdds ? 'market' : 'model';
+    odds = FIXED_BCS_ODDS;
     profit = round2(STAKE * (odds - 1));
   }
 
@@ -951,7 +919,6 @@ function submitActualScore() {
     actual: `${h}-${a}`,
     hit,
     odds: hit ? odds : 0,
-    oddsSrc,
     profit
   });
   saveRecords(records);
@@ -1006,7 +973,7 @@ function buildRecordRow(r) {
   const rp = r.profit || 0;
   const cls = rp >= 0 ? 'pos' : 'neg';
   const sign = rp >= 0 ? '+' : '';
-  const oddsTxt = r.hit ? `${(r.odds || 0).toFixed(2)}${r.oddsSrc === 'model' ? '*' : ''}` : '—';
+  const oddsTxt = r.hit ? (r.odds || 0).toFixed(2) : '—';
   return `
     <div class="rec-row">
       <span class="rec-time">${r.time || ''}</span>
