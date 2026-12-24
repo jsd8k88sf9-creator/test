@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>專屬預測器 v1.0.12 · 四選特化版</title>
+<title>專屬預測器 v1.0.13 · 四選特化版</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{
@@ -416,7 +416,7 @@ svg { width: 140px; height: 140px; }
 </head>
 <body>
 <div class="wrap">
-  <h1>專屬預測器 <span class="version-tag">v1.0.12 · 四選特化版</span></h1>
+  <h1>專屬預測器 <span class="version-tag">v1.0.13 · 四選特化版</span></h1>
 
   <div class="mode-switch">
     <span class="label">模式</span>
@@ -564,7 +564,7 @@ svg { width: 140px; height: 140px; }
       <span class="dash">-</span>
       <input type="text" inputmode="numeric" id="actualA" aria-label="客隊入球">
     </div>
-    <div class="sub" style="text-align:center;">1X2 投注：<b id="betPick1x2Label">-</b>（每注 $100）</div>
+    <div class="sub" style="text-align:center;">1X2 投注：<b id="betPick1x2Label">-</b>（跟隨首選比分）</div>
     <div class="btns">
       <button class="cancel" onclick="closeScoreModal()">取消</button>
       <button onclick="submitActualScore()">確認結算</button>
@@ -610,9 +610,9 @@ svg { width: 140px; height: 140px; }
 <script>
 /* ============================================================
  *  ⚠️⚠️⚠️  版本更新規則  ⚠️⚠️⚠️
- *  當前版本：v1.0.12
+ *  當前版本：v1.0.13
  *  每次修改此檔案 → 版本號 +0.0.1
- *  （v1.0.11 → v1.0.12 → v1.0.13 ...）
+ *  （v1.0.12 → v1.0.13 → v1.0.14 ...）
  *  同步更新 <h1> 內的 version-tag 與 <title>
  * ============================================================ */
 
@@ -638,6 +638,13 @@ const clampNum = (v, min, max) => isFinite(v) ? clamp(v, min, max) : NaN;
 const pct = p => (p * 100).toFixed(1) + '%';
 const round2 = x => Math.round(x * 100) / 100;
 const fmtProfit = v => (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(2);
+
+/* 比分 → 1X2 類別 */
+function get1x2OfScore(h, a) {
+  if (h > a) return '主勝';
+  if (h === a) return '和局';
+  return '客勝';
+}
 
 function poissonRow(l, maxG) {
   const arr = new Array(maxG + 1);
@@ -906,12 +913,19 @@ function backToInput() {
 
 /* ============================================================
  *  真實賽果結算（波膽 + 1X2 分開結算）
+ *  1X2 投注 = 跟隨首選比分的類別（首選 1-1 → 和局；首選 2-1 → 主勝）
  * ============================================================ */
 function openScoreModal() {
   if (!lastR) { alert('請先進行預測。'); return; }
   const first = lastR.topScores[0];
   $('betPickLabel').textContent = `${first.h} - ${first.a}`;
-  $('betPick1x2Label').textContent = lastR.predName + (lastR.hasOdds ? `（賠率 ${lastR.predName === '主勝' ? lastR.oddH : (lastR.predName === '和局' ? lastR.oddD : lastR.oddA)}）` : '（未填賠率，僅記錄不計盈虧）');
+  const pred1x2 = get1x2OfScore(first.h, first.a);
+  let oddsTxt = '未填賠率，僅記錄不計盈虧';
+  if (lastR.hasOdds) {
+    const o = pred1x2 === '主勝' ? lastR.oddH : (pred1x2 === '和局' ? lastR.oddD : lastR.oddA);
+    oddsTxt = `賠率 ${o}`;
+  }
+  $('betPick1x2Label').textContent = `${pred1x2}（${oddsTxt}）`;
   $('actualH').value = '';
   $('actualA').value = '';
   $('scoreModal').classList.add('show');
@@ -939,9 +953,9 @@ function submitActualScore() {
     profit = round2(STAKE * (odds - 1));
   }
 
-  /* --- 1X2 結算 --- */
-  const actual1x2 = h > a ? '主勝' : (h === a ? '和局' : '客勝');
-  const pred1x2 = lastR.predName;
+  /* --- 1X2 結算：跟隨首選比分 --- */
+  const pred1x2 = get1x2OfScore(first.h, first.a);
+  const actual1x2 = get1x2OfScore(h, a);
   const hit1x2 = (pred1x2 === actual1x2);
 
   let odds1x2 = 0, profit1x2 = null, noOdds1x2 = false;
@@ -960,13 +974,11 @@ function submitActualScore() {
     time: new Date().toLocaleString('zh-HK', {
       month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
     }),
-    /* 波膽 */
     pick: `${first.h}-${first.a}`,
     actual: `${h}-${a}`,
     hit,
     odds: hit ? odds : 0,
     profit,
-    /* 1X2 */
     pred1x2,
     actual1x2,
     hit1x2,
@@ -998,7 +1010,6 @@ function computeRecordStats(records) {
   const totalProfit = round2(records.reduce((s, r) => s + (r.profit || 0), 0));
   const hitRate = total > 0 ? (hits / total * 100).toFixed(1) : '0.0';
 
-  /* 1X2 統計：只計有 1X2 賠率的記錄（排除 noOdds1x2） */
   const x2Records = records.filter(r => r.pred1x2 !== undefined && !r.noOdds1x2);
   const x2Total = x2Records.length;
   const x2Hits = x2Records.filter(r => r.hit1x2 === true).length;
@@ -1029,13 +1040,11 @@ function statsHTML(st) {
 
 /* ---- 記錄卡片 ---- */
 function buildRecordRow(r) {
-  /* 波膽 */
   const betHit = r.hit ? `命中@${(r.odds || 0).toFixed(2)}` : '不中';
   const betHitCls = r.hit ? 'yes' : 'no';
   const rp = r.profit || 0;
   const rpCls = rp >= 0 ? 'pos' : 'neg';
 
-  /* 1X2 */
   let x2Hit, x2HitCls, x2ProfitTxt, x2ProfitCls;
   if (r.noOdds1x2) {
     x2Hit = '無賠率';
@@ -1072,7 +1081,7 @@ function buildRecordRow(r) {
       <div class="rec-line">
         <div class="rec-line-left">
           <span class="rec-line-label">1X2</span>
-          <span class="rec-pick">預測 ${pred1x2}</span>
+          <span class="rec-pick">投注 ${pred1x2}</span>
         </div>
         <div class="rec-line-right">
           <span class="rec-hit ${x2HitCls}">${x2Hit}</span>
