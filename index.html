@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>專屬預測器 v1.1.0 · 四選特化版</title>
+<title>專屬預測器 v1.0.9 · 四選特化版</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{
@@ -77,6 +77,8 @@ button.ghost{flex:0 0 auto;background:transparent;border:1px solid var(--line);c
 .btn-save-1{background:linear-gradient(135deg,#3ddc97,#4da3ff) !important;color:#06231a !important}
 .btn-save-2{background:linear-gradient(135deg,#ffb347,#ff6b6b) !important;color:#06231a !important}
 .btn-save-3{background:linear-gradient(135deg,#4da3ff,#a78bfa) !important;color:#06231a !important}
+.btn-actual{background:linear-gradient(135deg,#ffb347,#ff6b6b) !important;color:#2a1500 !important;font-weight:800}
+.btn-db{background:linear-gradient(135deg,#a78bfa,#4da3ff) !important;color:#fff !important;font-weight:800}
 
 .capture-block {
   background: var(--card); border: 1px solid var(--line); border-radius: 16px;
@@ -158,32 +160,6 @@ button.ghost{flex:0 0 auto;background:transparent;border:1px solid var(--line);c
   .tg-card .val{ font-size: 17px; }
   .tg-card .tag{ font-size: 9px; letter-spacing: 0; }
   .tg-card .pct{ font-size: 10px; }
-}
-
-/* 新增：兩隊評分與 Tier */
-.tier-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.tier-card {
-  background: linear-gradient(160deg,#262626,#1a1a1a);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px;
-  text-align: center;
-}
-.tier-card .tc-team { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-.tier-card .tc-formula { font-size: 10px; color: #777; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
-.tier-card .tc-score { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
-.tier-card .tc-tier {
-  display: inline-block;
-  margin-top: 6px;
-  padding: 3px 12px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: 1px;
-  border: 1px solid currentColor;
-}
-@media(max-width:620px){
-  .tier-cards { grid-template-columns: 1fr; }
 }
 
 .lam{display:flex;justify-content:center;gap:22px;font-size:12px;color:var(--muted);margin-top:14px;flex-wrap:wrap}
@@ -302,11 +278,124 @@ svg { width: 140px; height: 140px; }
   cursor: pointer; flex-shrink: 0; transform: none !important; -webkit-tap-highlight-color: transparent;
 }
 .modal-close:active { transform: none !important; opacity: 0.9; }
+
+/* ===== 賽果輸入 Modal ===== */
+.score-modal {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85);
+  z-index: 9998; padding: 20px; align-items: center; justify-content: center;
+}
+.score-modal.show { display: flex; }
+.score-modal .box {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 20px; width: 100%; max-width: 340px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.6);
+}
+.score-modal h3 { margin: 0 0 6px; font-size: 16px; color: var(--accent); }
+.score-modal .sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+.score-modal .sub b { color: var(--value); }
+.score-inputs { display: flex; align-items: center; gap: 10px; justify-content: center; margin-bottom: 18px; }
+.score-inputs input {
+  width: 84px; padding: 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: #151515; color: var(--txt); text-align: center;
+  font-size: 20px !important; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.score-inputs input:focus { border-color: var(--accent); }
+.score-inputs .dash { font-size: 22px; color: var(--muted); font-weight: 800; }
+.score-modal .btns { display: flex; gap: 10px; }
+.score-modal .btns button { flex: 1; padding: 12px; font-size: 14px; }
+.score-modal .btns .cancel { background: transparent; border: 1px solid var(--line); color: var(--muted); font-weight: 600; }
+
+#delPwd { width: 100% !important; font-size: 18px !important; letter-spacing: 3px; }
+
+/* ===== 投注記錄區 ===== */
+.records-section {
+  margin-top: 26px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 16px; padding: 16px;
+}
+.records-header {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.records-header h3 { margin: 0; font-size: 14px; color: var(--accent); }
+.records-stats { font-size: 12px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.records-stats b { color: var(--txt); font-variant-numeric: tabular-nums; }
+.records-stats .pos b { color: #4ade80; }
+.records-stats .neg b { color: #ff6b6b; }
+.btn-clear-rec {
+  flex: 0 0 auto; padding: 6px 12px; font-size: 11px; font-weight: 700;
+  background: transparent; border: 1px solid var(--line); color: var(--muted);
+  border-radius: 8px;
+}
+.records-list { max-height: 320px; overflow-y: auto; }
+
+.rec-row {
+  display: grid; grid-template-columns: 1.1fr .8fr .8fr .8fr .7fr 1fr;
+  gap: 8px; padding: 9px 4px; border-bottom: 1px solid var(--line);
+  font-size: 12px; align-items: center; font-variant-numeric: tabular-nums;
+}
+.rec-row:last-child { border-bottom: 0; }
+.rec-row.head { color: var(--muted); font-size: 11px; padding-bottom: 6px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 1; }
+.rec-time { color: var(--muted); font-size: 11px; }
+.rec-pick { font-weight: 700; color: var(--value); }
+.rec-actual { font-weight: 700; color: var(--txt); }
+.rec-hit { font-weight: 800; }
+.rec-hit.yes { color: #4ade80; }
+.rec-hit.no { color: #ff6b6b; }
+.rec-odds { color: var(--muted); text-align: right; }
+.rec-profit { font-weight: 800; text-align: right; }
+.rec-profit.pos { color: #4ade80; }
+.rec-profit.neg { color: #ff6b6b; }
+@media(max-width:520px){
+  .rec-row { grid-template-columns: 1fr .7fr .7fr .7fr .8fr; gap: 6px; font-size: 11px; }
+  .rec-time { display: none; }
+  .rec-row.head .rec-time { display: none; }
+}
+
+/* ===== 記錄資料庫 Modal ===== */
+.records-modal {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.88);
+  z-index: 9997; padding: 20px; align-items: center; justify-content: center;
+}
+.records-modal.show { display: flex; }
+.records-modal-box {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 18px; width: 100%; max-width: 580px; max-height: 88vh;
+  display: flex; flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,.7);
+}
+.rm-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.rm-header h3 { margin: 0; font-size: 16px; color: var(--accent); }
+.rm-close {
+  flex: 0 0 auto !important; width: auto !important; min-width: 0; padding: 6px 12px;
+  background: transparent; border: 1px solid var(--line); color: var(--muted);
+  border-radius: 8px; font-size: 14px; font-weight: 700;
+}
+.rm-stats {
+  display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted);
+  margin-bottom: 12px; padding: 10px 12px; background: #151515; border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.rm-stats b { color: var(--txt); font-variant-numeric: tabular-nums; }
+.rm-stats .pos b { color: #4ade80; }
+.rm-stats .neg b { color: #ff6b6b; }
+.rm-list {
+  flex: 1 1 auto; overflow-y: auto; border: 1px solid var(--line);
+  border-radius: 10px; padding: 4px 10px; background: #151515; min-height: 80px;
+}
+.rm-list .rec-row.head { background: #151515; }
+.rm-empty { text-align: center; color: var(--muted); padding: 40px 0; font-size: 13px; }
+.rm-footer { display: flex; gap: 10px; margin-top: 14px; }
+.rm-footer button { flex: 1; padding: 12px; font-size: 13px; }
+.rm-del {
+  background: transparent !important; border: 1px solid var(--error) !important;
+  color: var(--error) !important; font-weight: 700;
+}
+.rm-ok { background: linear-gradient(135deg,#3ddc97,#4da3ff) !important; color: #06231a !important; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>專屬預測器 <span class="version-tag">v1.1.0 · 四選特化版</span></h1>
+  <h1>專屬預測器 <span class="version-tag">v1.0.9 · 四選特化版</span></h1>
 
   <div class="mode-switch">
     <span class="label">模式</span>
@@ -320,8 +409,8 @@ svg { width: 140px; height: 140px; }
     <div class="team">
       <h2>🏠 主隊數據</h2>
       <div class="row">
-        <div><label>XG (預期入球)</label><input type="text" inputmode="decimal" class="num-input" id="hGF" aria-label="主隊XG"></div>
-        <div><label>XGA (預期失球)</label><input type="text" inputmode="decimal" class="num-input" id="hGA" aria-label="主隊XGA"></div>
+        <div><label>場均得分 / XG</label><input type="text" inputmode="decimal" class="num-input" id="hGF" aria-label="主隊場均得分"></div>
+        <div><label>場均失球 / XGA</label><input type="text" inputmode="decimal" class="num-input" id="hGA" aria-label="主隊場均失球"></div>
       </div>
       <div class="row extra-inputs">
         <div><label>狀態 (0-3)</label><input type="text" inputmode="decimal" class="num-input" id="hStatus" aria-label="主隊狀態"></div>
@@ -332,8 +421,8 @@ svg { width: 140px; height: 140px; }
     <div class="team away">
       <h2>✈️ 客隊數據</h2>
       <div class="row">
-        <div><label>XG (預期入球)</label><input type="text" inputmode="decimal" class="num-input" id="aGF" aria-label="客隊XG"></div>
-        <div><label>XGA (預期失球)</label><input type="text" inputmode="decimal" class="num-input" id="aGA" aria-label="客隊XGA"></div>
+        <div><label>場均得分 / XG</label><input type="text" inputmode="decimal" class="num-input" id="aGF" aria-label="客隊場均得分"></div>
+        <div><label>場均失球 / XGA</label><input type="text" inputmode="decimal" class="num-input" id="aGA" aria-label="客隊場均失球"></div>
       </div>
       <div class="row extra-inputs">
         <div><label>狀態 (0-3)</label><input type="text" inputmode="decimal" class="num-input" id="aStatus" aria-label="客隊狀態"></div>
@@ -361,6 +450,10 @@ svg { width: 140px; height: 140px; }
       <button class="btn-return" onclick="backToInput()">⬅️ 返回</button>
     </div>
     <div class="action-buttons">
+      <button class="btn-actual" onclick="openScoreModal()">📝 輸入真實賽果</button>
+      <button class="btn-db" onclick="openRecordsModal()">🗄️ 檢查記錄資料庫</button>
+    </div>
+    <div class="action-buttons">
       <button class="btn-save-1" id="btnSave1" onclick="savePart1()">📸 保存預測</button>
       <button class="btn-save-2" id="btnSave2" onclick="savePart2()">📸 保存分佈</button>
       <button class="btn-save-3" id="btnSave3" onclick="savePart3()">📸 保存戰力</button>
@@ -371,10 +464,6 @@ svg { width: 140px; height: 140px; }
       <div class="extra-box">
         <div class="extra-title">雙選球隊入球數 / 雙選總入球數</div>
         <div class="tg-cards" id="teamGoals"></div>
-      </div>
-      <div class="extra-box">
-        <div class="extra-title">兩隊評分分數與 Tier</div>
-        <div class="tier-cards" id="tierCards"></div>
       </div>
       <div class="lam" id="lam"></div>
     </div>
@@ -434,6 +523,64 @@ svg { width: 140px; height: 140px; }
       </div>
     </div>
   </div>
+
+  <!-- 投注記錄區 -->
+  <div class="records-section" id="recordsSection" style="display:none;">
+    <div class="records-header">
+      <h3>📊 投注記錄</h3>
+      <div class="records-stats" id="recordsStats"></div>
+      <button class="btn-clear-rec" onclick="requestDeleteAll()">🗑️ 清除記錄</button>
+    </div>
+    <div class="records-list" id="recordsList"></div>
+  </div>
+</div>
+
+<!-- 賽果輸入 Modal -->
+<div id="scoreModal" class="score-modal">
+  <div class="box">
+    <h3>📝 輸入真實賽果</h3>
+    <div class="sub">投注：首選比分 <b id="betPickLabel">-</b> · 每注 $100</div>
+    <div class="score-inputs">
+      <input type="text" inputmode="numeric" id="actualH" aria-label="主隊入球">
+      <span class="dash">-</span>
+      <input type="text" inputmode="numeric" id="actualA" aria-label="客隊入球">
+    </div>
+    <div class="btns">
+      <button class="cancel" onclick="closeScoreModal()">取消</button>
+      <button onclick="submitActualScore()">確認結算</button>
+    </div>
+  </div>
+</div>
+
+<!-- 記錄資料庫 Modal -->
+<div id="recordsModal" class="records-modal">
+  <div class="records-modal-box">
+    <div class="rm-header">
+      <h3>🗄️ 記錄資料庫</h3>
+      <button class="rm-close" onclick="closeRecordsModal()">✕</button>
+    </div>
+    <div class="rm-stats" id="rmStats"></div>
+    <div class="rm-list" id="rmList"></div>
+    <div class="rm-footer">
+      <button class="rm-del" onclick="requestDeleteAll()">🗑️ 刪除所有記錄</button>
+      <button class="rm-ok" onclick="closeRecordsModal()">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 密碼驗證 Modal -->
+<div id="pwdModal" class="score-modal">
+  <div class="box">
+    <h3>🔒 刪除所有記錄</h3>
+    <div class="sub">請輸入密碼確認刪除（無法復原）</div>
+    <div class="score-inputs">
+      <input type="password" id="delPwd" aria-label="密碼" autocomplete="off">
+    </div>
+    <div class="btns">
+      <button class="cancel" onclick="closePwdModal()">取消</button>
+      <button onclick="confirmDeleteAll()" style="background:linear-gradient(135deg,#ff6b6b,#ff4d4d) !important;color:#fff !important;">確認刪除</button>
+    </div>
+  </div>
 </div>
 
 <div id="imageModal">
@@ -445,11 +592,9 @@ svg { width: 140px; height: 140px; }
 <script>
 /* ============================================================
  *  ⚠️⚠️⚠️  版本更新規則  ⚠️⚠️⚠️
- *  當前版本：v1.1.0
+ *  當前版本：v1.0.9
  *  每次修改此檔案 → 版本號 +0.0.1
  *  （v1.0.8 → v1.0.9 → v1.1.0 ...）
- *  v1.0.9：移除 λ 上限 6.00
- *  v1.1.0：λ 下限由 0.05 改為 0.00（僅防負值）
  *  同步更新 <h1> 內的 version-tag 與 <title>
  * ============================================================ */
 
@@ -458,8 +603,12 @@ const MAXG = 15;
 const STAR_GOLD    = 0.20;
 const STAR_SILVER  = 0.15;
 const STAR_BRONZE  = 0.10;
+const STAKE        = 100;
+const RECORD_KEY   = 'predictorRecords_v1';
+const DELETE_PASSWORD = 'football';
 
 let currentMode = 'standard';
+let lastR = null;
 const AMP_MODE = 'draw';
 
 /* ============================================================
@@ -468,6 +617,7 @@ const AMP_MODE = 'draw';
 const clamp = (v, min, max) => Math.max(Math.min(v, max), min);
 const clampNum = (v, min, max) => isFinite(v) ? clamp(v, min, max) : NaN;
 const pct = p => (p * 100).toFixed(1) + '%';
+const round2 = x => Math.round(x * 100) / 100;
 
 function poissonRow(l, maxG) {
   const arr = new Array(maxG + 1);
@@ -487,20 +637,6 @@ function normalizeTo100(a, b, c) {
     else z = Math.round((z + diff) * 10) / 10;
   }
   return { h: x, d: y, a: z, hStr: x.toFixed(1), dStr: y.toFixed(1), aStr: z.toFixed(1) };
-}
-
-/* ============================================================
- *  Tier 評級
- *  100以下 F / 100以上 E / 120以上 D / 140以上 C / 160以上 B / 180以上 A / 200以上 S
- * ============================================================ */
-function getTier(score) {
-  if (score < 100) return { tier: 'F', color: '#ff4d4d' };
-  if (score < 120) return { tier: 'E', color: '#ff8c42' };
-  if (score < 140) return { tier: 'D', color: '#cd7f32' };
-  if (score < 160) return { tier: 'C', color: '#c0c0c0' };
-  if (score < 180) return { tier: 'B', color: '#4ade80' };
-  if (score < 200) return { tier: 'A', color: '#4da3ff' };
-  return { tier: 'S', color: '#FFD700' };
 }
 
 /* ============================================================
@@ -529,13 +665,8 @@ const Engine = {
     const partialOdds = hasAnyOdd && !hasOdds;
     const showRating = !isSimple;
 
-    /* 公式：
-       主隊 = (主XG + 客XGA) / 2
-       客隊 = (客XG + 主XGA) / 2
-       v1.1.0：λ 下限改為 0.00（僅防負值，無人工上下限）
-    */
-    const baseLH = Math.max((p.hGF + p.aGA) / 2, 0);
-    const baseLA = Math.max((p.aGF + p.hGA) / 2, 0);
+    const baseLH = clamp((p.hGF + p.aGA) / 2, 0.05, 6);
+    const baseLA = clamp((p.aGF + p.hGA) / 2, 0.05, 6);
 
     let lH = baseLH, lA = baseLA;
     let hLambdaRatio = 1, aLambdaRatio = 1;
@@ -544,10 +675,10 @@ const Engine = {
       const base = oddD;
       const ratioH = Math.sqrt(base / Math.max(oddH, 1.01));
       const ratioA = Math.sqrt(base / Math.max(oddA, 1.01));
-      lH = Math.max(baseLH * ratioH, 0);
-      lA = Math.max(baseLA * ratioA, 0);
-      hLambdaRatio = baseLH > 0 ? lH / baseLH : 1;
-      aLambdaRatio = baseLA > 0 ? lA / baseLA : 1;
+      lH = clamp(baseLH * ratioH, 0.05, 6);
+      lA = clamp(baseLA * ratioA, 0.05, 6);
+      hLambdaRatio = lH / baseLH;
+      aLambdaRatio = lA / baseLA;
     }
 
     const pH = poissonRow(lH, MAXG);
@@ -616,19 +747,12 @@ const Engine = {
 
     const prob = normalizeTo100(homeWin, draw, awayWin);
 
-    /* 兩隊評分分數與 Tier */
-    const hScore = baseLH * 100;
-    const aScore = baseLA * 100;
-    const hTier = getTier(hScore);
-    const aTier = getTier(aScore);
-
     return {
       isSimple, hasStatus, hasRank, hasOdds, partialOdds, showRating,
       hGF: p.hGF, hGA: p.hGA, aGF: p.aGF, aGA: p.aGA,
       hStatus, aStatus, hRank, aRank,
       oddH, oddD, oddA,
       baseLH, baseLA, lH, lA, hLambdaRatio, aLambdaRatio,
-      hScore, aScore, hTier, aTier,
       homeWin, draw, awayWin, prob,
       final_lH, final_lA,
       hGoalProbs, aGoalProbs, totalGoalProbs,
@@ -637,6 +761,29 @@ const Engine = {
     };
   }
 };
+
+/* ============================================================
+ *  波膽賠率推算（1X2 賠率校準）
+ * ============================================================ */
+function computeCorrectScoreOdds(R, h, a) {
+  const score = R.list.find(s => s.h === h && s.a === a);
+  const modelP = score ? score.p : 0;
+  if (!(modelP > 0)) return 0;
+  if (!R.hasOdds) return 1 / modelP;
+
+  const invH = 1 / R.oddH, invD = 1 / R.oddD, invA = 1 / R.oddA;
+  const sumInv = invH + invD + invA;
+  const mktH = invH / sumInv, mktD = invD / sumInv, mktA = invA / sumInv;
+
+  let scale;
+  if (h > a)      scale = mktH / R.homeWin;
+  else if (h === a) scale = mktD / R.draw;
+  else            scale = mktA / R.awayWin;
+
+  if (!isFinite(scale) || scale <= 0) return 1 / modelP;
+  const adjP = modelP * scale;
+  return adjP > 0 ? 1 / adjP : 0;
+}
 
 /* ============================================================
  *  模式切換
@@ -659,6 +806,11 @@ function setMode(mode) {
  *  輸入控制
  * ============================================================ */
 function restrictInput(el) {
+  if (el.id === 'actualH' || el.id === 'actualA') {
+    const v = el.value.replace(/[^0-9]/g, '');
+    if (v !== el.value) el.value = v;
+    return;
+  }
   const originalValue = el.value;
   const start = el.selectionStart;
   let val = originalValue.replace(/[^0-9.]/g, '');
@@ -675,6 +827,7 @@ function restrictInput(el) {
 }
 
 function normalizeInput(el) {
+  if (el.id === 'actualH' || el.id === 'actualA' || el.id === 'delPwd') return;
   let v = el.value.trim();
   if (v === '') return;
   const isOdds = (el.id === 'oddH' || el.id === 'oddD' || el.id === 'oddA');
@@ -690,8 +843,16 @@ function normalizeInput(el) {
 }
 
 document.querySelectorAll('input').forEach(el => {
-  el.addEventListener('input', () => restrictInput(el));
-  el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { normalizeInput(el); predict(); } });
+  el.addEventListener('input', () => {
+    if (el.id !== 'delPwd') restrictInput(el);
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      if (el.id === 'actualH' || el.id === 'actualA') { submitActualScore(); return; }
+      if (el.id === 'delPwd') { confirmDeleteAll(); return; }
+      normalizeInput(el); predict();
+    }
+  });
   if (el.classList.contains('num-input')) el.addEventListener('blur', () => normalizeInput(el));
 });
 
@@ -743,6 +904,174 @@ function savePart3() { captureElement('capture3', $('btnSave3')); }
 function backToInput() {
   $('result').classList.remove('show');
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================
+ *  真實賽果結算 + 投注記錄
+ * ============================================================ */
+function openScoreModal() {
+  if (!lastR) { alert('請先進行預測。'); return; }
+  const first = lastR.topScores[0];
+  $('betPickLabel').textContent = `${first.h} - ${first.a}`;
+  $('actualH').value = '';
+  $('actualA').value = '';
+  $('scoreModal').classList.add('show');
+  setTimeout(() => $('actualH').focus(), 60);
+}
+
+function closeScoreModal() { $('scoreModal').classList.remove('show'); }
+
+function submitActualScore() {
+  if (!lastR) return;
+  const hs = $('actualH').value.trim();
+  const as = $('actualA').value.trim();
+  const h = parseInt(hs, 10), a = parseInt(as, 10);
+  if (hs === '' || as === '' || !isFinite(h) || !isFinite(a) || h < 0 || a < 0 || h > MAXG || a > MAXG) {
+    alert('請輸入有效的入球數（0-15）。');
+    return;
+  }
+
+  const first = lastR.topScores[0];
+  const hit = (h === first.h && a === first.a);
+
+  let odds = 0, profit = -STAKE, oddsSrc = null;
+  if (hit) {
+    odds = round2(computeCorrectScoreOdds(lastR, h, a));
+    oddsSrc = lastR.hasOdds ? 'market' : 'model';
+    profit = round2(STAKE * (odds - 1));
+  }
+
+  const records = loadRecords();
+  records.unshift({
+    id: Date.now(),
+    time: new Date().toLocaleString('zh-HK', {
+      month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
+    }),
+    pick: `${first.h}-${first.a}`,
+    actual: `${h}-${a}`,
+    hit,
+    odds: hit ? odds : 0,
+    oddsSrc,
+    profit
+  });
+  saveRecords(records);
+  closeScoreModal();
+  renderRecords();
+}
+
+/* ---- localStorage ---- */
+function loadRecords() {
+  try {
+    const raw = localStorage.getItem(RECORD_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+function saveRecords(arr) {
+  try { localStorage.setItem(RECORD_KEY, JSON.stringify(arr)); } catch (e) {}
+}
+
+/* ---- 統計與渲染 ---- */
+function computeRecordStats(records) {
+  const total = records.length;
+  const hits = records.filter(r => r.hit).length;
+  const totalProfit = round2(records.reduce((s, r) => s + (r.profit || 0), 0));
+  const hitRate = total > 0 ? (hits / total * 100).toFixed(1) : '0.0';
+  return { total, hits, totalProfit, hitRate };
+}
+
+function statsHTML(st) {
+  const pClass = st.totalProfit >= 0 ? 'pos' : 'neg';
+  const pSign = st.totalProfit >= 0 ? '+' : '';
+  return `
+    <span>總投注 <b>${st.total}</b></span>
+    <span>命中 <b>${st.hits}</b></span>
+    <span>命中率 <b>${st.hitRate}%</b></span>
+    <span class="${pClass}">總盈虧 <b>${pSign}$${st.totalProfit.toFixed(2)}</b></span>
+  `;
+}
+
+const RECORD_HEAD = `
+  <div class="rec-row head">
+    <span class="rec-time">時間</span>
+    <span>首選</span>
+    <span>賽果</span>
+    <span>結果</span>
+    <span style="text-align:right;">賠率</span>
+    <span style="text-align:right;">盈虧</span>
+  </div>
+`;
+
+function buildRecordRow(r) {
+  const rp = r.profit || 0;
+  const cls = rp >= 0 ? 'pos' : 'neg';
+  const sign = rp >= 0 ? '+' : '';
+  const oddsTxt = r.hit ? `${(r.odds || 0).toFixed(2)}${r.oddsSrc === 'model' ? '*' : ''}` : '—';
+  return `
+    <div class="rec-row">
+      <span class="rec-time">${r.time || ''}</span>
+      <span class="rec-pick">${r.pick}</span>
+      <span class="rec-actual">${r.actual}</span>
+      <span class="rec-hit ${r.hit ? 'yes' : 'no'}">${r.hit ? '命中' : '不中'}</span>
+      <span class="rec-odds">${oddsTxt}</span>
+      <span class="rec-profit ${cls}">${sign}$${rp.toFixed(2)}</span>
+    </div>
+  `;
+}
+
+function renderRecords() {
+  const records = loadRecords();
+  const sec = $('recordsSection');
+  if (!records || records.length === 0) {
+    sec.style.display = 'none';
+    return;
+  }
+  sec.style.display = 'block';
+  const st = computeRecordStats(records);
+  $('recordsStats').innerHTML = statsHTML(st);
+  $('recordsList').innerHTML = RECORD_HEAD + records.map(buildRecordRow).join('');
+}
+
+/* ---- 記錄資料庫 Modal ---- */
+function openRecordsModal() {
+  renderRecordsModal();
+  $('recordsModal').classList.add('show');
+}
+function closeRecordsModal() {
+  $('recordsModal').classList.remove('show');
+}
+function renderRecordsModal() {
+  const records = loadRecords();
+  const st = computeRecordStats(records);
+  $('rmStats').innerHTML = statsHTML(st);
+  if (records.length === 0) {
+    $('rmList').innerHTML = `<div class="rm-empty">暫無記錄</div>`;
+    return;
+  }
+  $('rmList').innerHTML = RECORD_HEAD + records.map(buildRecordRow).join('');
+}
+
+/* ---- 刪除所有記錄（需密碼） ---- */
+function requestDeleteAll() {
+  $('delPwd').value = '';
+  $('pwdModal').classList.add('show');
+  setTimeout(() => $('delPwd').focus(), 60);
+}
+function closePwdModal() {
+  $('pwdModal').classList.remove('show');
+}
+function confirmDeleteAll() {
+  const pwd = $('delPwd').value;
+  if (pwd !== DELETE_PASSWORD) {
+    alert('密碼錯誤，無法刪除。');
+    $('delPwd').value = '';
+    $('delPwd').focus();
+    return;
+  }
+  saveRecords([]);
+  closePwdModal();
+  closeRecordsModal();
+  renderRecords();
 }
 
 /* ============================================================
@@ -855,7 +1184,7 @@ function updateTeamUI(prefix, gf, ga, status, rankPct, oddsPct, hasStatus, hasRa
 
   const ovData = getGradeByPercent(overallPct);
   const ovEl = $(prefix + 'Overall');
-  
+
   let cmpText = '';
   if (oppOverallPct > 0 && overallPct > 0) {
      const pctDiff = ((overallPct / oppOverallPct) - 1) * 100;
@@ -927,7 +1256,7 @@ function predict(skipScroll) {
       el.classList.add('invalid');
       setTimeout(() => el.classList.remove('invalid'), 1500);
     });
-    alert('請填寫主客隊的 XG 與 XGA。');
+    alert('請填寫主客隊的場均得分與失球。');
     return;
   }
 
@@ -957,6 +1286,7 @@ function predict(skipScroll) {
   };
 
   const R = Engine.compute(input);
+  lastR = R;
 
   const getTop2 = arr => arr.map((p, val) => ({ val, p })).sort((a, b) => b.p - a.p).slice(0, 2);
   const top2H = getTop2(R.hGoalProbs);
@@ -986,23 +1316,6 @@ function predict(skipScroll) {
     </div>
   `).join('');
 
-  /* 兩隊評分分數與 Tier */
-  $('tierCards').innerHTML = `
-    <div class="tier-card">
-      <div class="tc-team">🏠 主隊</div>
-      <div class="tc-formula">(主XG ${R.hGF.toFixed(2)} + 客XGA ${R.aGA.toFixed(2)}) / 2</div>
-      <div class="tc-score" style="color:${R.hTier.color}">${R.hScore.toFixed(1)}</div>
-      <div class="tc-tier" style="color:${R.hTier.color}; background:${R.hTier.color}22;">Tier ${R.hTier.tier}</div>
-    </div>
-    <div class="tier-card">
-      <div class="tc-team">✈️ 客隊</div>
-      <div class="tc-formula">(客XG ${R.aGF.toFixed(2)} + 主XGA ${R.hGA.toFixed(2)}) / 2</div>
-      <div class="tc-score" style="color:${R.aTier.color}">${R.aScore.toFixed(1)}</div>
-      <div class="tc-tier" style="color:${R.aTier.color}; background:${R.aTier.color}22;">Tier ${R.aTier.tier}</div>
-    </div>
-  `;
-
-  /* 雙選球隊入球數 + 雙選總入球數 */
   $('teamGoals').innerHTML = `
     <div class="tg-card one">
       <div class="tag">主首選</div><div class="val">${top2H[0].val}</div><div class="pct">${pct(top2H[0].p)}</div>
@@ -1116,6 +1429,9 @@ function predict(skipScroll) {
   $('result').classList.add('show');
   if (!skipScroll) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+/* 初始化：載入歷史記錄 */
+renderRecords();
 </script>
 </body>
 </html>
