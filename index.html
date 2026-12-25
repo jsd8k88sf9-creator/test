@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>專屬預測器 v1.0.13 · 四選特化版</title>
+<title>專屬預測器 v1.0.16 · 四選特化版</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{
@@ -60,6 +60,19 @@ input { font-size: 16px !important; outline: none; transition: border-color 0.15
 .odds-inputs { display: flex; gap: 8px; }
 .odds-inputs input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: #151515; color: var(--txt); text-align: center; }
 .odds-inputs input:focus { border-color: var(--accent); }
+.odds-row { flex: 1; }
+.odds-divider { font-size: 10px; color: var(--muted); text-align: center; margin: 10px 0 4px; letter-spacing: 1px; }
+
+.toggle-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);gap:10px;}
+.toggle-row .toggle-text{display:flex;flex-direction:column;gap:2px;}
+.toggle-row .toggle-title{font-size:12px;color:var(--txt);font-weight:700;}
+.toggle-row .toggle-sub{font-size:10px;color:var(--muted);}
+.switch{position:relative;display:inline-block;width:46px;height:26px;flex-shrink:0;}
+.switch input{opacity:0;width:0;height:0;position:absolute;}
+.switch .slider{position:absolute;cursor:pointer;inset:0;background:#151515;border:1px solid var(--line);border-radius:26px;transition:.2s;}
+.switch .slider:before{content:"";position:absolute;height:18px;width:18px;left:3px;top:3px;background:#888;border-radius:50%;transition:.2s;}
+.switch input:checked + .slider{background:linear-gradient(135deg,#3ddc97,#4da3ff);border-color:transparent;}
+.switch input:checked + .slider:before{transform:translateX(20px);background:#06231a;}
 
 .actions{display:flex;gap:12px;margin-top:20px}
 button{padding:14px;border:0;border-radius:14px;cursor:pointer;font-size:16px;font-weight:800;color:#06231a;background:linear-gradient(135deg,#3ddc97,#4da3ff);flex:1; -webkit-tap-highlight-color: transparent;}
@@ -160,6 +173,7 @@ button.ghost{flex:0 0 auto;background:transparent;border:1px solid var(--line);c
 
 .lam{display:flex;justify-content:center;gap:22px;font-size:12px;color:var(--muted);margin-top:14px;flex-wrap:wrap}
 .lam b{color:var(--txt)}
+.lam .amp-note{font-size:11px;color:#a78bfa}
 
 .result-bar-wrap { position: relative; margin: 28px 0 8px; padding-top: 34px; }
 .result-bar {
@@ -416,7 +430,7 @@ svg { width: 140px; height: 140px; }
 </head>
 <body>
 <div class="wrap">
-  <h1>專屬預測器 <span class="version-tag">v1.0.13 · 四選特化版</span></h1>
+  <h1>專屬預測器 <span class="version-tag">v1.0.16 · 四選特化版</span></h1>
 
   <div class="mode-switch">
     <span class="label">模式</span>
@@ -453,11 +467,28 @@ svg { width: 140px; height: 140px; }
   </div>
 
   <div class="odds-panel">
-    <div class="panel-title"><span>市場 1X2 賠率</span><span class="pt-hint">選填；填了可計算 1X2 盈虧</span></div>
+    <div class="panel-title"><span>市場 1X2 賠率（初盤 / 尾盤）</span><span class="pt-hint">尾盤用於 1X2 調整；初/尾差值加乘期望入球</span></div>
+    <div class="odds-divider">初盤</div>
     <div class="odds-inputs">
-      <input type="text" inputmode="decimal" class="num-input" id="oddH" aria-label="主勝賠率" placeholder="主勝">
-      <input type="text" inputmode="decimal" class="num-input" id="oddD" aria-label="和局賠率" placeholder="和局">
-      <input type="text" inputmode="decimal" class="num-input" id="oddA" aria-label="客勝賠率" placeholder="客勝">
+      <div class="odds-row"><input type="text" inputmode="decimal" class="num-input" id="oddH_open" aria-label="主勝初盤" placeholder="主初"></div>
+      <div class="odds-row"><input type="text" inputmode="decimal" class="num-input" id="oddD_open" aria-label="和局初盤" placeholder="和初"></div>
+      <div class="odds-row"><input type="text" inputmode="decimal" class="num-input" id="oddA_open" aria-label="客勝初盤" placeholder="客初"></div>
+    </div>
+    <div class="odds-divider">尾盤</div>
+    <div class="odds-inputs">
+      <div class="odds-row"><input type="text" inputmode="decimal" class="num-input" id="oddH_close" aria-label="主勝尾盤" placeholder="主尾"></div>
+      <div class="odds-row"><input type="text" inputmode="decimal" class="num-input" id="oddD_close" aria-label="和局尾盤" placeholder="和尾"></div>
+      <div class="odds-row"><input type="text" inputmode="decimal" class="num-input" id="oddA_close" aria-label="客勝尾盤" placeholder="客尾"></div>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-text">
+        <span class="toggle-title">初尾賠率加乘</span>
+        <span class="toggle-sub">開啟：期望入球 × (初盤 ÷ 尾盤)；關閉：不加乘</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="boostToggle" checked>
+        <span class="slider"></span>
+      </label>
     </div>
   </div>
 
@@ -610,9 +641,9 @@ svg { width: 140px; height: 140px; }
 <script>
 /* ============================================================
  *  ⚠️⚠️⚠️  版本更新規則  ⚠️⚠️⚠️
- *  當前版本：v1.0.13
+ *  當前版本：v1.0.16
  *  每次修改此檔案 → 版本號 +0.0.1
- *  （v1.0.12 → v1.0.13 → v1.0.14 ...）
+ *  （v1.0.15 → v1.0.16 → v1.0.17 ...）
  *  同步更新 <h1> 內的 version-tag 與 <title>
  * ============================================================ */
 
@@ -639,7 +670,6 @@ const pct = p => (p * 100).toFixed(1) + '%';
 const round2 = x => Math.round(x * 100) / 100;
 const fmtProfit = v => (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(2);
 
-/* 比分 → 1X2 類別 */
 function get1x2OfScore(h, a) {
   if (h > a) return '主勝';
   if (h === a) return '和局';
@@ -682,31 +712,48 @@ const Engine = {
     const hRank = hasRank ? hRankRaw : 0;
     const aRank = hasRank ? aRankRaw : 0;
 
-    let oddH = p.oddH, oddD = p.oddD, oddA = p.oddA;
-    if (isFinite(oddH) && oddH < 1) oddH = 1;
-    if (isFinite(oddD) && oddD < 1) oddD = 1;
-    if (isFinite(oddA) && oddA < 1) oddA = 1;
+    /* ---- 六個賠率：初盤 / 尾盤 ---- */
+    let oddH_open = p.oddH_open, oddD_open = p.oddD_open, oddA_open = p.oddA_open;
+    let oddH_close = p.oddH_close, oddD_close = p.oddD_close, oddA_close = p.oddA_close;
+    const fixOdd = o => (isFinite(o) && o < 1) ? 1 : o;
+    oddH_open = fixOdd(oddH_open); oddD_open = fixOdd(oddD_open); oddA_open = fixOdd(oddA_open);
+    oddH_close = fixOdd(oddH_close); oddD_close = fixOdd(oddD_close); oddA_close = fixOdd(oddA_close);
 
-    const hasAnyOdd = isFinite(oddH) || isFinite(oddD) || isFinite(oddA);
-    const hasOdds = isFinite(oddH) && oddH >= 1 && isFinite(oddD) && oddD >= 1 && isFinite(oddA) && oddA >= 1;
+    const validOdd = o => isFinite(o) && o >= 1;
+    const hasOdds = validOdd(oddH_close) && validOdd(oddD_close) && validOdd(oddA_close);
+    const hasOpen = validOdd(oddH_open) && validOdd(oddD_open) && validOdd(oddA_open);
+    const hasAnyOdd = [oddH_open, oddD_open, oddA_open, oddH_close, oddD_close, oddA_close].some(o => isFinite(o));
     const partialOdds = hasAnyOdd && !hasOdds;
     const showRating = !isSimple;
+
+    const boostEnabled = p.boostEnabled !== false; /* 預設開啟 */
 
     const baseLH = clamp((p.hGF + p.aGA) / 2, 0.05, 6);
     const baseLA = clamp((p.aGF + p.hGA) / 2, 0.05, 6);
 
     let lH = baseLH, lA = baseLA;
-    let hLambdaRatio = 1, aLambdaRatio = 1;
 
+    /* ---- 1X2 調整：用尾盤（最終市場共識） ---- */
     if (hasOdds) {
-      const base = oddD;
-      const ratioH = Math.sqrt(base / Math.max(oddH, 1.01));
-      const ratioA = Math.sqrt(base / Math.max(oddA, 1.01));
-      lH = clamp(baseLH * ratioH, 0.05, 6);
-      lA = clamp(baseLA * ratioA, 0.05, 6);
-      hLambdaRatio = lH / baseLH;
-      aLambdaRatio = lA / baseLA;
+      const base = oddD_close;
+      const ratioH = Math.sqrt(base / Math.max(oddH_close, 1.01));
+      const ratioA = Math.sqrt(base / Math.max(oddA_close, 1.01));
+      lH = clamp(baseLH * ratioH, 0.05, 6.00);
+      lA = clamp(baseLA * ratioA, 0.05, 6.00);
     }
+    const lH_1x2 = lH, lA_1x2 = lA;
+
+    /* ---- 最後加乘：初盤 / 尾盤（無 clamp，直接比值） ---- */
+    let hBoost = 1, aBoost = 1;
+    if (boostEnabled && hasOdds && hasOpen) {
+      hBoost = oddH_open / oddH_close;
+      aBoost = oddA_open / oddA_close;
+    }
+    lH = clamp(lH * hBoost, 0.05, 6.00); /* 泊松安全邊界，非「固定調整」 */
+    lA = clamp(lA * aBoost, 0.05, 6.00);
+
+    const hLambdaRatio = lH / baseLH;
+    const aLambdaRatio = lA / baseLA;
 
     const pH = poissonRow(lH, MAXG);
     const pA = poissonRow(lA, MAXG);
@@ -760,8 +807,8 @@ const Engine = {
 
     const topScores = list.slice(0, 4);
 
-    const hOddsPct = hasOdds ? clamp((1 / oddH) * 100, 0, 100) : 0;
-    const aOddsPct = hasOdds ? clamp((1 / oddA) * 100, 0, 100) : 0;
+    const hOddsPct = hasOdds ? clamp((1 / oddH_close) * 100, 0, 100) : 0;
+    const aOddsPct = hasOdds ? clamp((1 / oddA_close) * 100, 0, 100) : 0;
 
     let hRankPct = 50, aRankPct = 50;
     if (hasRank) {
@@ -775,11 +822,12 @@ const Engine = {
     const prob = normalizeTo100(homeWin, draw, awayWin);
 
     return {
-      isSimple, hasStatus, hasRank, hasOdds, partialOdds, showRating,
+      isSimple, hasStatus, hasRank, hasOdds, hasOpen, partialOdds, showRating,
+      boostEnabled,
       hGF: p.hGF, hGA: p.hGA, aGF: p.aGF, aGA: p.aGA,
       hStatus, aStatus, hRank, aRank,
-      oddH, oddD, oddA,
-      baseLH, baseLA, lH, lA, hLambdaRatio, aLambdaRatio,
+      oddH_open, oddD_open, oddA_open, oddH_close, oddD_close, oddA_close,
+      baseLH, baseLA, lH_1x2, lA_1x2, hBoost, aBoost, lH, lA, hLambdaRatio, aLambdaRatio,
       homeWin, draw, awayWin, prob,
       final_lH, final_lA,
       hGoalProbs, aGoalProbs, totalGoalProbs,
@@ -835,7 +883,7 @@ function normalizeInput(el) {
   if (el.id === 'actualH' || el.id === 'actualA' || el.id === 'delPwd') return;
   let v = el.value.trim();
   if (v === '') return;
-  const isOdds = (el.id === 'oddH' || el.id === 'oddD' || el.id === 'oddA');
+  const isOdds = el.id.indexOf('odd') === 0;
   const originalValue = v;
   if (/^0\d+$/.test(v)) { v = (parseInt(v, 10) / 100).toFixed(2); }
   else if (/^\d+$/.test(v)) { const n = parseInt(v, 10); if (n >= 100) v = (n / 100).toFixed(2); }
@@ -848,6 +896,7 @@ function normalizeInput(el) {
 }
 
 document.querySelectorAll('input').forEach(el => {
+  if (el.type === 'checkbox') return; /* 開關另處理 */
   el.addEventListener('input', () => {
     if (el.id !== 'delPwd') restrictInput(el);
   });
@@ -861,11 +910,17 @@ document.querySelectorAll('input').forEach(el => {
   if (el.classList.contains('num-input')) el.addEventListener('blur', () => normalizeInput(el));
 });
 
+/* 初尾加乘開關 */
+$('boostToggle').addEventListener('change', () => {
+  if ($('result').classList.contains('show')) predict(true);
+});
+
 $('clear').addEventListener('click', () => {
   document.querySelectorAll('input[type=text]').forEach(el => {
     el.value = '';
     el.classList.remove('invalid');
   });
+  $('boostToggle').checked = true;
   $('result').classList.remove('show');
 });
 
@@ -913,7 +968,7 @@ function backToInput() {
 
 /* ============================================================
  *  真實賽果結算（波膽 + 1X2 分開結算）
- *  1X2 投注 = 跟隨首選比分的類別（首選 1-1 → 和局；首選 2-1 → 主勝）
+ *  1X2 投注 = 跟隨首選比分的類別；結算用尾盤賠率
  * ============================================================ */
 function openScoreModal() {
   if (!lastR) { alert('請先進行預測。'); return; }
@@ -922,8 +977,8 @@ function openScoreModal() {
   const pred1x2 = get1x2OfScore(first.h, first.a);
   let oddsTxt = '未填賠率，僅記錄不計盈虧';
   if (lastR.hasOdds) {
-    const o = pred1x2 === '主勝' ? lastR.oddH : (pred1x2 === '和局' ? lastR.oddD : lastR.oddA);
-    oddsTxt = `賠率 ${o}`;
+    const o = pred1x2 === '主勝' ? lastR.oddH_close : (pred1x2 === '和局' ? lastR.oddD_close : lastR.oddA_close);
+    oddsTxt = `尾盤賠率 ${o}`;
   }
   $('betPick1x2Label').textContent = `${pred1x2}（${oddsTxt}）`;
   $('actualH').value = '';
@@ -944,7 +999,6 @@ function submitActualScore() {
     return;
   }
 
-  /* --- 波膽結算 --- */
   const first = lastR.topScores[0];
   const hit = (h === first.h && a === first.a);
   let odds = 0, profit = -STAKE;
@@ -953,16 +1007,15 @@ function submitActualScore() {
     profit = round2(STAKE * (odds - 1));
   }
 
-  /* --- 1X2 結算：跟隨首選比分 --- */
   const pred1x2 = get1x2OfScore(first.h, first.a);
   const actual1x2 = get1x2OfScore(h, a);
   const hit1x2 = (pred1x2 === actual1x2);
 
   let odds1x2 = 0, profit1x2 = null, noOdds1x2 = false;
   if (lastR.hasOdds) {
-    if (pred1x2 === '主勝') odds1x2 = lastR.oddH;
-    else if (pred1x2 === '和局') odds1x2 = lastR.oddD;
-    else odds1x2 = lastR.oddA;
+    if (pred1x2 === '主勝') odds1x2 = lastR.oddH_close;
+    else if (pred1x2 === '和局') odds1x2 = lastR.oddD_close;
+    else odds1x2 = lastR.oddA_close;
     profit1x2 = hit1x2 ? round2(STAKE * (odds1x2 - 1)) : -STAKE;
   } else {
     noOdds1x2 = true;
@@ -1310,7 +1363,8 @@ function calcOverall(gf, ga, status, rankPct, oddsPct, hasStatus, hasRank, hasOd
  *  主流程
  * ============================================================ */
 function predict(skipScroll) {
-  ['hGF','hGA','aGF','aGA','hStatus','aStatus','hRank','aRank','oddH','oddD','oddA'].forEach(id => {
+  ['hGF','hGA','aGF','aGA','hStatus','aStatus','hRank','aRank',
+   'oddH_open','oddD_open','oddA_open','oddH_close','oddD_close','oddA_close'].forEach(id => {
     const el = $(id);
     if (el && el.value.trim() !== '') normalizeInput(el);
   });
@@ -1351,9 +1405,13 @@ function predict(skipScroll) {
     aStatus: isSimple ? NaN : parseFloat($('aStatus').value),
     hRank:  parseRank('hRank'),
     aRank:  parseRank('aRank'),
-    oddH: parseFloat($('oddH').value),
-    oddD: parseFloat($('oddD').value),
-    oddA: parseFloat($('oddA').value),
+    oddH_open:  parseFloat($('oddH_open').value),
+    oddD_open:  parseFloat($('oddD_open').value),
+    oddA_open:  parseFloat($('oddA_open').value),
+    oddH_close: parseFloat($('oddH_close').value),
+    oddD_close: parseFloat($('oddD_close').value),
+    oddA_close: parseFloat($('oddA_close').value),
+    boostEnabled: $('boostToggle').checked,
     ampMode: AMP_MODE,
     isSimple
   };
@@ -1410,8 +1468,17 @@ function predict(skipScroll) {
     </div>
   `;
 
-  const hAmp = R.hasOdds ? ` (x${R.hLambdaRatio.toFixed(2)})` : '';
-  const aAmp = R.hasOdds ? ` (x${R.aLambdaRatio.toFixed(2)})` : '';
+  /* ---- lam 顯示：加入 1X2 與變動加乘分解 ---- */
+  const ratio1x2H = R.baseLH > 0 ? R.lH_1x2 / R.baseLH : 1;
+  const ratio1x2A = R.baseLA > 0 ? R.lA_1x2 / R.baseLA : 1;
+  const fmtAmp = (ratio1x2, boost, hasOdds, hasOpen) => {
+    if (!hasOdds) return '';
+    let s = `1X2 x${ratio1x2.toFixed(2)}`;
+    if (R.boostEnabled && hasOpen) s += ` · 變動 x${boost.toFixed(2)}`;
+    return ` <span class="amp-note">(${s})</span>`;
+  };
+  const hAmp = fmtAmp(ratio1x2H, R.hBoost, R.hasOdds, R.hasOpen);
+  const aAmp = fmtAmp(ratio1x2A, R.aBoost, R.hasOdds, R.hasOpen);
   const totalExpGoals = R.final_lH + R.final_lA;
   $('lam').innerHTML = `
     <div>主隊期望入球 <b>${R.final_lH.toFixed(2)}</b>${hAmp}</div>
