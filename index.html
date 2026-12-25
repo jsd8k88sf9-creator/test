@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>專屬預測器 v1.0.16 · 四選特化版</title>
+<title>專屬預測器 v1.0.17 · 四選特化版</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{
@@ -430,7 +430,7 @@ svg { width: 140px; height: 140px; }
 </head>
 <body>
 <div class="wrap">
-  <h1>專屬預測器 <span class="version-tag">v1.0.16 · 四選特化版</span></h1>
+  <h1>專屬預測器 <span class="version-tag">v1.0.17 · 四選特化版</span></h1>
 
   <div class="mode-switch">
     <span class="label">模式</span>
@@ -467,7 +467,7 @@ svg { width: 140px; height: 140px; }
   </div>
 
   <div class="odds-panel">
-    <div class="panel-title"><span>市場 1X2 賠率（初盤 / 尾盤）</span><span class="pt-hint">尾盤用於 1X2 調整；初/尾差值加乘期望入球</span></div>
+    <div class="panel-title"><span>市場 1X2 賠率（初盤 / 尾盤）</span><span class="pt-hint">初盤用於 1X2 調整；初/尾差值加乘期望入球；尾盤用於結算</span></div>
     <div class="odds-divider">初盤</div>
     <div class="odds-inputs">
       <div class="odds-row"><input type="text" inputmode="decimal" class="num-input" id="oddH_open" aria-label="主勝初盤" placeholder="主初"></div>
@@ -641,9 +641,9 @@ svg { width: 140px; height: 140px; }
 <script>
 /* ============================================================
  *  ⚠️⚠️⚠️  版本更新規則  ⚠️⚠️⚠️
- *  當前版本：v1.0.16
+ *  當前版本：v1.0.17
  *  每次修改此檔案 → 版本號 +0.0.1
- *  （v1.0.15 → v1.0.16 → v1.0.17 ...）
+ *  （v1.0.16 → v1.0.17 → v1.0.18 ...）
  *  同步更新 <h1> 內的 version-tag 與 <title>
  * ============================================================ */
 
@@ -720,8 +720,8 @@ const Engine = {
     oddH_close = fixOdd(oddH_close); oddD_close = fixOdd(oddD_close); oddA_close = fixOdd(oddA_close);
 
     const validOdd = o => isFinite(o) && o >= 1;
-    const hasOdds = validOdd(oddH_close) && validOdd(oddD_close) && validOdd(oddA_close);
-    const hasOpen = validOdd(oddH_open) && validOdd(oddD_open) && validOdd(oddA_open);
+    const hasOdds = validOdd(oddH_close) && validOdd(oddD_close) && validOdd(oddA_close); /* 尾盤完整 */
+    const hasOpen = validOdd(oddH_open) && validOdd(oddD_open) && validOdd(oddA_open);   /* 初盤完整 */
     const hasAnyOdd = [oddH_open, oddD_open, oddA_open, oddH_close, oddD_close, oddA_close].some(o => isFinite(o));
     const partialOdds = hasAnyOdd && !hasOdds;
     const showRating = !isSimple;
@@ -733,17 +733,17 @@ const Engine = {
 
     let lH = baseLH, lA = baseLA;
 
-    /* ---- 1X2 調整：用尾盤（最終市場共識） ---- */
-    if (hasOdds) {
-      const base = oddD_close;
-      const ratioH = Math.sqrt(base / Math.max(oddH_close, 1.01));
-      const ratioA = Math.sqrt(base / Math.max(oddA_close, 1.01));
+    /* ---- 第一步 1X2 調整：用初盤（開盤市場評估） ---- */
+    if (hasOpen) {
+      const base = oddD_open;
+      const ratioH = Math.sqrt(base / Math.max(oddH_open, 1.01));
+      const ratioA = Math.sqrt(base / Math.max(oddA_open, 1.01));
       lH = clamp(baseLH * ratioH, 0.05, 6.00);
       lA = clamp(baseLA * ratioA, 0.05, 6.00);
     }
     const lH_1x2 = lH, lA_1x2 = lA;
 
-    /* ---- 最後加乘：初盤 / 尾盤（無 clamp，直接比值） ---- */
+    /* ---- 第二步 初盤 / 尾盤 變動加乘（無 clamp，直接比值） ---- */
     let hBoost = 1, aBoost = 1;
     if (boostEnabled && hasOdds && hasOpen) {
       hBoost = oddH_open / oddH_close;
@@ -807,6 +807,7 @@ const Engine = {
 
     const topScores = list.slice(0, 4);
 
+    /* 賠率評分用尾盤（結算亦用尾盤） */
     const hOddsPct = hasOdds ? clamp((1 / oddH_close) * 100, 0, 100) : 0;
     const aOddsPct = hasOdds ? clamp((1 / oddA_close) * 100, 0, 100) : 0;
 
@@ -1468,17 +1469,17 @@ function predict(skipScroll) {
     </div>
   `;
 
-  /* ---- lam 顯示：加入 1X2 與變動加乘分解 ---- */
+  /* ---- lam 顯示：初盤 1X2 倍率 + 初/尾變動加乘分解 ---- */
   const ratio1x2H = R.baseLH > 0 ? R.lH_1x2 / R.baseLH : 1;
   const ratio1x2A = R.baseLA > 0 ? R.lA_1x2 / R.baseLA : 1;
-  const fmtAmp = (ratio1x2, boost, hasOdds, hasOpen) => {
-    if (!hasOdds) return '';
-    let s = `1X2 x${ratio1x2.toFixed(2)}`;
-    if (R.boostEnabled && hasOpen) s += ` · 變動 x${boost.toFixed(2)}`;
+  const fmtAmp = (ratio1x2, boost) => {
+    if (!R.hasOpen) return '';
+    let s = `初盤1X2 x${ratio1x2.toFixed(2)}`;
+    if (R.boostEnabled && R.hasOdds) s += ` · 變動 x${boost.toFixed(2)}`;
     return ` <span class="amp-note">(${s})</span>`;
   };
-  const hAmp = fmtAmp(ratio1x2H, R.hBoost, R.hasOdds, R.hasOpen);
-  const aAmp = fmtAmp(ratio1x2A, R.aBoost, R.hasOdds, R.hasOpen);
+  const hAmp = fmtAmp(ratio1x2H, R.hBoost);
+  const aAmp = fmtAmp(ratio1x2A, R.aBoost);
   const totalExpGoals = R.final_lH + R.final_lA;
   $('lam').innerHTML = `
     <div>主隊期望入球 <b>${R.final_lH.toFixed(2)}</b>${hAmp}</div>
